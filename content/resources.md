@@ -40,5 +40,5 @@
 
 ## Regional Substance Use Resources
 -   [Harm Reduction Services](https://towardtheheart.com/site-finder)
--   [Mental Health Substance Use Resources](https://mhsu.vchlearn.ca/services)
+-   [Mental Health Substance Use Resources](https://www.vch.ca/en/health-topics/mental-health-and-substance-use)
 -   [Wellbeing – Ministry of Mental Health and Addictions](https://wellbeing.gov.bc.ca/)
