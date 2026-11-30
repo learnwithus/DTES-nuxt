@@ -47,8 +47,3 @@ export function singleImage($img, path, preset) {
   return imageUrl($img, path, widths[widths.length - 1])
 }
 
-// <link rel="preload"> that picks the same candidate as the matching <img>.
-export function preloadImage($img, path, preset) {
-  const { src, srcset, sizes } = responsiveImage($img, path, preset)
-  return { rel: 'preload', as: 'image', href: src, imagesrcset: srcset, imagesizes: sizes }
-}

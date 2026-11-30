@@ -301,12 +301,14 @@ export default defineCoursePage({
       return this.currentSection?.questions[this.currentIndex.question];
     },
     currentFeedback() {
-      console.log({
-        "this.currentIndex.feedback": this.currentIndex.feedback,
-        "this.currentSection?.feedback": this.currentSection?.feedback,
-        "this.currentSection?.feedback[this.currentIndex.feedback]": this
-          .currentSection?.feedback[this.currentIndex.feedback],
-      });
+      if (import.meta.dev) {
+        console.log({
+          "this.currentIndex.feedback": this.currentIndex.feedback,
+          "this.currentSection?.feedback": this.currentSection?.feedback,
+          "this.currentSection?.feedback[this.currentIndex.feedback]": this
+            .currentSection?.feedback[this.currentIndex.feedback],
+        });
+      }
       return this.currentSection?.feedback[this.currentIndex.feedback];
     },
     darkSlide() {

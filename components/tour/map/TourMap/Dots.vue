@@ -6,13 +6,8 @@
         v-if="video.type == 'peer' && video.slug != location"
         :cx="video.map.x"
         :cy="video.map.y"
-        @mouseover="$emit('hover', video.location)"
-        @mouseleave="$emit('hover', '')"
-        @click="
-          $props.interactive
-            ? $router.push({ path: generateVideoLink(video) })
-            : undefined
-        "
+        v-bind="spotAttributes(video)"
+        v-on="spotListeners(video)"
         v-tooltip="
           $props.interactive
             ? {
@@ -45,13 +40,8 @@
         height="25"
         :x="video.map.x - 25 / 2"
         :y="video.map.y - 25 / 2"
-        @mouseover="$emit('hover', video.location)"
-        @mouseleave="$emit('hover', '')"
-        @click="
-          $props.interactive
-            ? $router.push({ path: generateVideoLink(video) })
-            : undefined
-        "
+        v-bind="spotAttributes(video)"
+        v-on="spotListeners(video)"
         v-tooltip="
           $props.interactive
             ? {
@@ -121,6 +111,7 @@
 
 <script>
 import { singleImage } from "~/utils/responsive-image";
+import { warmImagesNow, videoPageImages } from "~/utils/image-warmup";
 import { mapGetters } from "vuex";
 
 export default {
@@ -155,6 +146,39 @@ export default {
     generateVideoLink(video) {
       return `/tour/${this.region}/${video.slug}`;
     },
+    // Interactive spots act as links for keyboard and screen reader users. The spots draw no
+    // visible text, so the accessible name carries what sighted users get from the shape,
+    // the tooltip and the checkmark.
+    spotAttributes(video) {
+      if (!this.$props.interactive) return {};
+      const kind = video.type === "service" ? "Service" : "Peer";
+      const visited = this.isVideoComplete(video.slug) ? ", visited" : "";
+      return {
+        role: "link",
+        tabindex: 0,
+        "aria-label": `${video.name}, ${kind}, ${video.location}${visited}`,
+      };
+    },
+    spotListeners(video) {
+      if (!this.$props.interactive) return {};
+      const open = () => this.$router.push({ path: this.generateVideoLink(video) });
+      const show = () => {
+        this.$emit("hover", video.location);
+        // The user is probably about to open this location, so fetch its images now
+        warmImagesNow(this.$img, videoPageImages(video));
+      };
+      const hide = () => this.$emit("hover", "");
+      return {
+        mouseover: show,
+        focus: show,
+        mouseleave: hide,
+        blur: hide,
+        click: open,
+        keydown: (event) => {
+          if (event.key === "Enter") open();
+        },
+      };
+    },
   },
   computed: {
     ...mapGetters(["userProgress"]),
@@ -180,7 +204,12 @@ export default {
   }
 
   &.interactive {
-    &:hover {
+    // Keyboard focus gets the same highlight as hover instead of the browser's focus box
+    &:focus {
+      outline: none;
+    }
+    &:hover,
+    &:focus-visible {
       transform: scale(1.2);
       filter: drop-shadow(0px 0px 10px #2490ddaf);
 

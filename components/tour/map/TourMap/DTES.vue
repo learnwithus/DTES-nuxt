@@ -5,6 +5,9 @@
     viewBox="0 0 1006 400"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
+    :role="interactive ? 'group' : undefined"
+    :aria-label="interactive ? 'Map of Downtown Eastside locations' : undefined"
+    :aria-hidden="interactive ? undefined : 'true'"
     @click.self="$emit('click-container')"
   >
     <!-- Base Map Background -->
@@ -106,7 +109,7 @@
       stroke-miterlimit="10"
     />
     <!-- Map Labels -->
-    <g v-if="!$props.simple">
+    <g v-if="!$props.simple" aria-hidden="true">
       <text
         transform="translate(560.393 219.5) rotate(1.5521)"
         class="svg-map-text"

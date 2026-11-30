@@ -27,7 +27,8 @@
 </template>
 
 <script>
-import { responsiveImage, singleImage } from "~/utils/responsive-image";
+import { responsiveImage } from "~/utils/responsive-image";
+import { warmImagesWhenIdle } from "~/utils/image-warmup";
 import { defineCoursePage } from "~/utils/course-page";
 import { mapGetters } from "vuex";
 export default defineCoursePage({
@@ -35,13 +36,6 @@ export default defineCoursePage({
   head() {
     return {
       title: "Resisting Stigma - Tour",
-      link: [
-        {
-          rel: "preload",
-          href: singleImage(this.$img, `tour/${this.video.poster}`, "poster"),
-          as: "image",
-        },
-      ],
     };
   },
   loadPage({ store, params }) {
@@ -55,7 +49,10 @@ export default defineCoursePage({
       region
     };
   },
-  mounted() {},
+  mounted() {
+    // Fetch the watch page's poster in the background so it's ready when the user moves on
+    warmImagesWhenIdle(this.$img, [[`tour/${this.video.poster}`, "poster"]]);
+  },
   computed: {
     videoType() {
       if (this.video.type.toLowerCase() == "peer") {

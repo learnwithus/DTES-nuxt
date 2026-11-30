@@ -1,6 +1,16 @@
 <template>
   <div class="tour-map">
-    <div class="mini-map-container" @click="showMap = true">
+    <div
+      ref="opener"
+      class="mini-map-container"
+      role="button"
+      tabindex="0"
+      aria-label="Open the map"
+      :aria-expanded="showMap ? 'true' : 'false'"
+      @click="showMap = true"
+      @keydown.enter.prevent="showMap = true"
+      @keydown.space.prevent="showMap = true"
+    >
       <div v-if="$props.location" class="mini-map-location">
         {{ video.location }}
       </div>
@@ -25,9 +35,13 @@
         class="map-overlay-container"
         v-if="showMap"
         :class="{ active: showMap }"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Map"
         @click.self="showMap = false"
+        @keydown.esc="showMap = false"
       >
-        <button class="map-close-button" @click="showMap = false">x</button>
+        <button ref="closeButton" class="map-close-button" aria-label="Close map" @click="showMap = false">x</button>
         <div class="map-wrapper container">
           <dtes-map
             v-if="region === 'dtes'"
@@ -70,6 +84,13 @@ export default {
     return {
       showMap: false,
     };
+  },
+  watch: {
+    // Move keyboard focus into the map when it opens, and back to the minimap when it closes
+    async showMap(open) {
+      await this.$nextTick();
+      (open ? this.$refs.closeButton : this.$refs.opener)?.focus({ preventScroll: true });
+    },
   },
   computed: {
     ...mapGetters(["videos"]),

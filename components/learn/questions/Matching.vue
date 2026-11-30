@@ -79,7 +79,7 @@ export default {
     };
   },
   mounted() {
-    console.log(this.userAnswers);
+    if (import.meta.dev) console.log(this.userAnswers);
   },
   computed: {
     termColumns() {

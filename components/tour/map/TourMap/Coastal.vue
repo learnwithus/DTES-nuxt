@@ -1,6 +1,13 @@
 <template>
   <div class="coastal-wrapper">
-    <svg fill="none" viewBox="0 0 756 648" xmlns="http://www.w3.org/2000/svg">
+    <svg
+      fill="none"
+      viewBox="0 0 756 648"
+      xmlns="http://www.w3.org/2000/svg"
+      :role="interactive ? 'group' : undefined"
+      :aria-label="interactive ? 'Map of Coastal and Richmond locations' : undefined"
+      :aria-hidden="interactive ? undefined : 'true'"
+    >
       <g>
         <path
           opacity="0.5"
@@ -324,7 +331,7 @@
         />
       </g>
 
-      <g class="labels" v-if="!$props.simple">
+      <g class="labels" v-if="!$props.simple" aria-hidden="true">
         <text
           transform="matrix(0.803924 0.594732 -0.595475 0.803374 378.101 403)"
           class="map-label"
