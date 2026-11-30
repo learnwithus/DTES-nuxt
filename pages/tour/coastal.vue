@@ -5,31 +5,25 @@
 </template>
 
 <script>
+import { preloadImage } from "~/utils/responsive-image";
+import { defineCoursePage } from "~/utils/course-page";
+import { courseDocument } from "~/utils/course-content";
 import { mapGetters } from "vuex";
 
-export default {
+export default defineCoursePage({
   head() {
     return {
       title: "Resisting Stigma - Tour",
       // Preload the videos profile pictures and background images so the user doesn't have to wait when they click on them
       link: [
-        ...this.coastalVideos.map((video) => ({
-          rel: "preload",
-          href: require(`~/assets/tour/${video.profile}`),
-          as: "image",
-        })),
-        ...this.coastalVideos.map((video) => ({
-          rel: "preload",
-          href: require(`~/assets/tour/${video.background}`),
-          as: "image",
-        })),
+        ...this.coastalVideos.map((video) => (preloadImage(this.$img, `tour/${video.profile}`, "profile"))),
+        ...this.coastalVideos.map((video) => (preloadImage(this.$img, `tour/${video.background}`, "background"))),
       ],
     };
   },
-  async asyncData({ redirect, store, $content }) {
-    store.commit("requestDarkBackground");
+  loadPage({ store, params }) {
 
-    const {body: landAcknowledgement} = await $content('tour/coastal/land-acknowledgement').fetch();
+    const {body: landAcknowledgement} = courseDocument('tour/coastal/land-acknowledgement');
 
     return {
       hoverLocation: null,
@@ -50,7 +44,7 @@ export default {
   methods: {
 
   },
-};
+});
 </script>
 
 <style lang="scss" scoped>

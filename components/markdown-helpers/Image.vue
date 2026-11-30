@@ -1,8 +1,9 @@
 <template>
-  <img :src="dynamicImage" :alt="alt" class="markdown-image"/>
+  <img v-bind="dynamicImage" :alt="alt" class="markdown-image" loading="lazy" />
 </template>
 
 <script>
+import { responsiveImage } from "~/utils/responsive-image";
 export default {
   name: "DynamicImage",
 
@@ -19,7 +20,7 @@ export default {
 
   computed: {
     dynamicImage() {
-      return require(`~/assets/${this.src}`);
+      return responsiveImage(this.$img, this.src, "content");
     },
   },
 };

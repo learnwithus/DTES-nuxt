@@ -18,29 +18,22 @@
 </template>
 
 <script>
+import { preloadImage } from "~/utils/responsive-image";
+import { defineCoursePage } from "~/utils/course-page";
 import { mapGetters } from "vuex";
 
-export default {
+export default defineCoursePage({
   head() {
     return {
       title: "Resisting Stigma - Tour",
       // Preload the videos profile pictures and background images so the user doesn't have to wait when they click on them
       link: [
-        ...this.videos.map((video) => ({
-          rel: "preload",
-          href: require(`~/assets/tour/${video.profile}`),
-          as: "image",
-        })),
-        ...this.videos.map((video) => ({
-          rel: "preload",
-          href: require(`~/assets/tour/${video.background}`),
-          as: "image",
-        })),
+        ...this.videos.map((video) => (preloadImage(this.$img, `tour/${video.profile}`, "profile"))),
+        ...this.videos.map((video) => (preloadImage(this.$img, `tour/${video.background}`, "background"))),
       ],
     };
   },
-  async asyncData({ redirect, store, $content }) {
-    store.commit("requestDarkBackground");
+  loadPage({ store, params }) {
 
     return {};
   },
@@ -63,7 +56,7 @@ export default {
     },
   },
   methods: {},
-};
+});
 </script>
 
 <style lang="scss" scoped>
