@@ -233,8 +233,10 @@ export default {
 .drop:focus {
   outline: none;
 }
+// Keyboard focus turns the box's own dashed border solid blue rather than adding a ring around it
 .drop:focus-visible {
-  box-shadow: 0 0 0 3px $colour-accent;
+  border-style: solid;
+  border-color: $colour-accent;
 }
 .title {
   font-weight: bold;
