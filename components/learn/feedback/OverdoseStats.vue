@@ -6,7 +6,13 @@
           v-for="(section, index) in sections"
           v-bind:key="index"
           class="utilization-section"
+          role="button"
+          tabindex="0"
+          :aria-label="`${section.perecentage}%: ${section.description}`"
+          :aria-pressed="sectionIndex == index ? 'true' : 'false'"
           @mousedown="setSection(index)"
+          @keydown.enter.prevent="setSection(index)"
+          @keydown.space.prevent="setSection(index)"
           :class="{ active: sectionIndex == index }"
         >
           <div class="percentage">{{ section.perecentage }}%</div>
@@ -23,7 +29,7 @@
       </ul>
     </markdown-column>
 
-    <markdown-column size="1">
+    <markdown-column size="1" aria-live="polite">
       <transition name="verticle-slide-fade" mode="out-in">
         <div v-if="sectionIndex == 0" key="0">
           <h3>
@@ -131,8 +137,16 @@ ul {
   border-radius: 1em;
   transition: opacity 200ms;
 
-  &:hover {
+  &:focus {
+    outline: none;
+  }
+  // Keyboard focus gets the hover highlight plus a ring, so the selected item shows focus too
+  &:hover,
+  &:focus-visible {
     opacity: 0.5;
+  }
+  &:focus-visible {
+    box-shadow: 0 0 0 3px currentColor;
   }
 
   &.active {

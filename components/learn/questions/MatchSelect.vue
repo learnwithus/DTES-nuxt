@@ -143,6 +143,6 @@ function choose(option) {
 
 .course-select-option:hover, .course-select-option:focus-visible, .course-select-option.selected {
   background: #f4f7f8;
-  color: #3b83c2;
+  color: #377ab4;
 }
 </style>

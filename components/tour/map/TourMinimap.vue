@@ -32,6 +32,7 @@
 
     <transition name="fade">
       <div
+        ref="overlay"
         class="map-overlay-container"
         v-if="showMap"
         :class="{ active: showMap }"
@@ -40,6 +41,7 @@
         aria-label="Map"
         @click="onOverlayClick"
         @keydown.esc="showMap = false"
+        @keydown.tab="keepFocusInside"
       >
         <button ref="closeButton" class="map-close-button" aria-label="Close map" @click="showMap = false">x</button>
         <div class="map-wrapper container">
@@ -89,6 +91,21 @@ export default {
     onOverlayClick(event) {
       const svg = event.target.closest("svg");
       if (!svg || event.target === svg) this.showMap = false;
+    },
+    // The overlay is a modal dialog, so Tab and Shift+Tab cycle through the map's controls
+    // instead of escaping to the page hidden behind it.
+    keepFocusInside(event) {
+      const focusable = [...this.$refs.overlay.querySelectorAll('button, a[href], [tabindex="0"]')];
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     },
   },
   watch: {

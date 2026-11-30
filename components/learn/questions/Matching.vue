@@ -28,6 +28,12 @@
             @dragover.prevent
             @drop.prevent="handleDrop($event, index)"
             :data-id="index"
+            :role="revealAnswer ? undefined : 'button'"
+            :tabindex="revealAnswer ? undefined : 0"
+            :aria-label="`${term[0]}: ${userAnswers[index] || 'empty'}${pickedUp ? `. Press Enter to place ${pickedUp}` : ''}`"
+            @click="placePickedUp(index)"
+            @keydown.enter.prevent="placePickedUp(index)"
+            @keydown.space.prevent="placePickedUp(index)"
             >{{ userAnswers[index] }}</div
           >
           <!-- Dropdown Select for mobile -->
@@ -58,12 +64,21 @@
       >
         <div
           class="drag"
+          :class="{ 'picked-up': pickedUp === definition }"
           @dragstart="$event.dataTransfer.setData('text/plain', definition)"
           :draggable="!revealAnswer"
+          :role="revealAnswer ? undefined : 'button'"
+          :tabindex="revealAnswer ? undefined : 0"
+          :aria-pressed="revealAnswer ? undefined : pickedUp === definition ? 'true' : 'false'"
+          @click="pickUp(definition)"
+          @keydown.enter.prevent="pickUp(definition)"
+          @keydown.space.prevent="pickUp(definition)"
           >{{ definition }}</div
         >
       </div>
     </div>
+    <!-- Announces keyboard and click matching steps to screen readers -->
+    <div class="is-sr-only" aria-live="polite">{{ announcement }}</div>
   </div>
 </template>
 
@@ -74,6 +89,9 @@ export default {
   data() {
     return {
       selectedAnswer: 0,
+      // Keyboard and click alternative to dragging: pick an answer up, then choose a box to place it in
+      pickedUp: null,
+      announcement: "",
       userAnswers: this.modelValue ?? new Array(this.$props.answers.length).fill(""),
       suffledDefinitionsArray: undefined,
     };
@@ -115,6 +133,19 @@ export default {
       const definition = event.dataTransfer.getData("text/plain");
       if (!this.revealAnswer && this.termDefinitions.includes(definition)) this.userAnswers[index] = definition;
     },
+    pickUp(definition) {
+      if (this.revealAnswer) return;
+      this.pickedUp = this.pickedUp === definition ? null : definition;
+      this.announcement = this.pickedUp
+        ? `Picked up ${definition}. Move to a box and press Enter to place it.`
+        : `Put ${definition} down.`;
+    },
+    placePickedUp(index) {
+      if (this.revealAnswer || !this.pickedUp) return;
+      this.userAnswers[index] = this.pickedUp;
+      this.announcement = `Placed ${this.pickedUp} next to ${this.termContent[index][0]}.`;
+      this.pickedUp = null;
+    },
     isCorrectDefinition(index) {
       const definition = this.userAnswers[index];
       return this.termDefinitions[index] === definition;
@@ -151,6 +182,8 @@ export default {
 
   &.hide {
     opacity: 0;
+    visibility: hidden;
+    transition: opacity 200ms linear, visibility 0s linear 200ms;
   }
 }
 .drop {
@@ -183,6 +216,25 @@ export default {
   align-items: center;
   justify-content: center;
   cursor: grab;
+
+  // Keyboard focus and the picked-up state only show for keyboard and click users, so dragging looks
+  // the same as before
+  &:focus {
+    outline: none;
+  }
+  &:focus-visible {
+    box-shadow: 0 0 0 3px $colour-accent;
+  }
+  &.picked-up {
+    background-color: $colour-primary;
+    color: white;
+  }
+}
+.drop:focus {
+  outline: none;
+}
+.drop:focus-visible {
+  box-shadow: 0 0 0 3px $colour-accent;
 }
 .title {
   font-weight: bold;
@@ -190,8 +242,11 @@ export default {
 .answer {
   color: $colour-accent;
   transition: opacity 200ms linear;
+  // visibility as well as opacity, so screen readers can't read the answers before they're revealed
   &.hide {
     opacity: 0;
+    visibility: hidden;
+    transition: opacity 200ms linear, visibility 0s linear 200ms;
   }
 }
 </style>

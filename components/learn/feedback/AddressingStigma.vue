@@ -6,7 +6,12 @@
           v-for="(section, index) in sections"
           v-bind:key="index"
           class="stigma-level column is-4-mobile is-full-tablet"
+          role="button"
+          tabindex="0"
+          :aria-pressed="sectionIndex == index ? 'true' : 'false'"
           @mousedown="setSection(index)"
+          @keydown.enter.prevent="setSection(index)"
+          @keydown.space.prevent="setSection(index)"
           :class="{ active: sectionIndex == index }"
         >
           <img
@@ -18,7 +23,7 @@
       </ul>
     </div>
 
-    <div class="column">
+    <div class="column" aria-live="polite">
       <transition name="verticle-slide-fade" mode="out-in">
         <div v-if="sectionIndex == 0" key="0">
           <h3>Internal/Self</h3>
@@ -131,8 +136,16 @@ ul {
     }
   }
 
-  &:hover {
+  &:focus {
+    outline: none;
+  }
+  // Keyboard focus gets the hover highlight plus a ring, so the selected item shows focus too
+  &:hover,
+  &:focus-visible {
     opacity: 0.5;
+  }
+  &:focus-visible {
+    box-shadow: 0 0 0 3px currentColor;
   }
 
   &.active {
