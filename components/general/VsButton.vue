@@ -18,7 +18,7 @@
 import { NuxtLink } from '#components'
 const props = defineProps({ to: [String, Object], href: String, blank: Boolean, flat: Boolean, border: Boolean, active: Boolean, dark: Boolean, color: String, size: String })
 
-const buttonColor = computed(() => props.color || (props.dark ? '#202020' : '#377ab4'))
+const buttonColor = computed(() => props.color || (props.dark ? '#202020' : '#3b83c2'))
 
 // Filled states (hover, keyboard focus, active) paint the background in the button colour,
 // so the text needs to contrast with that colour: dark text on light buttons, white otherwise.

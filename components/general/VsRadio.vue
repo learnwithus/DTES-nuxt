@@ -25,8 +25,8 @@ defineEmits(['update:modelValue'])
 }
 
 .vs-radio input:checked {
-  border: 7px solid #377ab4;
-  box-shadow: 0 3px 12px rgba(55, 122, 180, .3);
+  border: 7px solid #3b83c2;
+  box-shadow: 0 3px 12px rgba(59, 131, 194, .3);
 }
 
 .vs-radio input:disabled { cursor: default; }
