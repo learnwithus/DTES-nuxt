@@ -74,6 +74,7 @@ async function capture(page, entry, visit) {
   await page.screenshot({path: file, ...screenshotOptions});
   const result = {...entry, screenshot: file};
   if (entry.page === 7) {
+    await page.locator('.stigma-video video').dispatchEvent('playing');
     await page.getByRole('button', {name:'Next', exact:true}).click();
     await page.locator('.actual-question').waitFor();
     await page.waitForTimeout(400);
@@ -96,7 +97,10 @@ async function capture(page, entry, visit) {
     const page = await browser.newPage({viewport: {width: 1440, height: 1080}});
     page.on('pageerror', error => errors.push({url:page.url(), message:error.message}));
     try {
-      if (lessons) await open(page, '/learn');
+      if (lessons) {
+        await open(page, '/learn');
+        await page.waitForFunction(() => !!document.querySelector('.learn-container')?.__vueParentComponent);
+      }
       for (const entry of entries) captures.push(await capture(page, entry, !lessons));
     } finally {
       await page.close();

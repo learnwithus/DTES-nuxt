@@ -2,7 +2,28 @@ pipeline {
     agent { label 'main' }
     options { disableConcurrentBuilds() }
     stages {
-        stage('Build beta') {
+        stage('Configure deployment') {
+            steps {
+                script {
+                    def branch = env.BRANCH_NAME ?: env.GIT_LOCAL_BRANCH ?: env.GIT_BRANCH?.replaceFirst('^origin/', '')
+                    def betaDirectory = 'beta.stigma.vchlearn.ca'
+                    env.STAGING = 'true'
+                    env.DTES_DEPLOY_DIRECTORY = ''
+
+                    if (!env.CHANGE_ID && branch == 'beta') {
+                        env.DTES_DEPLOY_DIRECTORY = betaDirectory
+                    } else if (!env.CHANGE_ID && branch == 'master') {
+                        def directory = env.SERVER_DEPLOY_DIRECTORY?.trim()
+                        if (!directory || !(directory ==~ /[A-Za-z0-9][A-Za-z0-9._-]*/) || directory == betaDirectory) {
+                            error('Set SERVER_DEPLOY_DIRECTORY to the production directory name under /home/vchlearn.')
+                        }
+                        env.DTES_DEPLOY_DIRECTORY = directory
+                        env.STAGING = 'false'
+                    }
+                }
+            }
+        }
+        stage('Build') {
             steps {
                 nodejs(nodeJSInstallationName: 'Node 14') {
                     sh '''
@@ -14,26 +35,36 @@ pipeline {
                         node --version
                         npm --version
                         npm ci
-                        STAGING=true npm run generate
-                        grep -q 'name="robots" content="noindex, nofollow"' .output/public/index.html
+                        npm run generate
+                        homepage=.output/public/index.html
+                        test -s "$homepage"
+                        if [ "$STAGING" = true ]; then
+                            grep -q 'name="robots" content="noindex, nofollow"' "$homepage"
+                        elif grep -q 'name="robots" content="[^"]*noindex' "$homepage"; then
+                            echo 'Production homepage must allow indexing.' >&2
+                            exit 1
+                        fi
                     '''
                 }
-                sh 'test -s .output/public/index.html'
                 dir('.output/public') {
                     stash name: 'website', includes: '**/*'
                 }
             }
         }
-        stage('Deploy beta') {
+        stage('Deploy') {
+            when {
+                beforeAgent true
+                expression { return !!env.DTES_DEPLOY_DIRECTORY }
+            }
             agent { label 'vchlearn' }
             options { skipDefaultCheckout() }
             steps {
-                dir('beta-dist') {
+                dir('website-dist') {
                     deleteDir()
                     unstash 'website'
                     sh '''
                         set -eu
-                        destination=/home/vchlearn/beta.stigma.vchlearn.ca
+                        destination="/home/vchlearn/${DTES_DEPLOY_DIRECTORY:?Missing deploy directory}"
                         test -d "$destination"
                         test "$(cd "$destination" && pwd -P)" = "$destination"
                         test -s index.html

@@ -66,8 +66,9 @@ export default {
       // all available video qualities. This is important, in this approach,
       // we will have one source on the Plyr player.
 
-      hls.on(Hls.Events.ERROR, function (event, data) {
+      hls.on(Hls.Events.ERROR, (_event, data) => {
         console.error(data);
+        if (data.fatal) this.$emit("media-error");
       });
 
       hls.on(Hls.Events.MANIFEST_PARSED, (event, data) => {

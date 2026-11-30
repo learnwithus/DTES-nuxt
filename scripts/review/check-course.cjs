@@ -24,7 +24,15 @@ const { chromium } = require(process.env.REVIEW_PLAYWRIGHT || 'playwright');
     v.currentIndex={section:0,question:0,feedback:0};
     let visited=0;
     while(!v.moduleComplete && visited<40){
-      if(v.currentQuestion && !v.showVideoSlide){v.currentQuestion.userAnsweredQuestion=true;v.currentQuestion.userRequestedAnswer=true;}
+      if (v.showVideoSlide) {
+        v.onLessonVideoError();
+        v.nextScreen();
+        if (!v.showVideoSlide || !v.currentQuestion.videoLoadFailed) throw new Error('Failed video must block progress');
+        v.onLessonVideoPlaying();
+      } else if (v.currentQuestion) {
+        v.currentQuestion.userAnsweredQuestion = true;
+        v.currentQuestion.userRequestedAnswer = true;
+      }
       v.nextScreen(); await v.$nextTick();visited++;
     }
     return {counts,entersRetainedGraph,nextQuestion,backToGraph,backToStigma,completed:v.moduleComplete,visited};

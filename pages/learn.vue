@@ -23,24 +23,31 @@
         />
         <div v-else-if="showVideoSlide" key="video" class="stigma-video columns">
           <div class="column is-half">
-            <v-plyr :hls="currentQuestion.videoHls" class="stigma-video-player">
+            <v-plyr :hls="currentQuestion.videoHls" class="stigma-video-player" @media-error="onLessonVideoError">
               <video
+                :src="currentQuestion.video"
                 :poster="currentQuestion.videoPoster"
                 aria-label="Street Dr Jill video about stigma"
                 controls
                 playsinline
                 preload="metadata"
-                @play="currentQuestion.videoPlayed = true"
-              >
-                <source :src="currentQuestion.video" type="video/mp4" />
-              </video>
+                @playing="onLessonVideoPlaying"
+                @error="onLessonVideoError"
+              ></video>
             </v-plyr>
             <p>Source: <a :href="currentQuestion.videoAttributionUrl" target="_blank" rel="noopener noreferrer">Street Dr Jill on Instagram</a></p>
           </div>
           <!-- Shown when they try to move on without starting the video, like the unanswered-question reminder -->
           <div class="column is-one-third-desktop is-full-mobile">
             <transition name="fade">
-              <div v-if="currentQuestion.videoSkipAttempted && !currentQuestion.videoPlayed" class="answer-reminder">
+              <div v-if="currentQuestion.videoLoadFailed" class="answer-reminder">
+                <p role="alert">The video couldn’t load. You’ll need to play it to continue.</p>
+                <vs-button
+                  href="mailto:learnwithus@vch.ca?subject=Resisting%20Stigma%20video%20issue&amp;body=The%20required%20Street%20Dr%20Jill%20video%20could%20not%20load%20in%20the%20Resisting%20Stigma%20course."
+                  border
+                >Report issue</vs-button>
+              </div>
+              <div v-else-if="currentQuestion.videoSkipAttempted && !currentQuestion.videoPlayed" class="answer-reminder">
                 Don't forget to play the video!
               </div>
             </transition>
@@ -188,6 +195,16 @@ export default defineCoursePage({
     } else next();
   },
   methods: {
+    onLessonVideoPlaying() {
+      if (!this.showVideoSlide) return;
+      this.currentQuestion.videoLoadFailed = false;
+      this.currentQuestion.videoPlayed = true;
+    },
+    onLessonVideoError() {
+      if (!this.showVideoSlide) return;
+      this.currentQuestion.videoLoadFailed = true;
+      this.currentQuestion.videoPlayed = false;
+    },
     // Progresses the user through the learning module
     nextScreen() {
       if (this.showVideoSlide) {
