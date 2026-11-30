@@ -11,8 +11,8 @@
 -	[Insite](https://www.phs.ca/program/insite/)
 -	[Western Aboriginal Harm Reduction Society](https://wahrs.ca/)
 -	[Kilala Lelum Health Center](https://kilalalelum.ca/)
--	[Sheway Program](http://www.vch.ca/Locations-Services/result?res_id=900)
--   [Overdose Outreach Team](http://www.vch.ca/locations-services/result?res_id=1422)
+-	[Sheway Program](https://www.vch.ca/en/location/sheway)
+-   [Overdose Outreach Team](https://www.vch.ca/en/service/overdose-outreach-teams)
 -   [Groundspring Mental Health and Substance Use at Lily's Community Health Centre](https://www.vch.ca/en/location-service/groundspring-mental-health-and-substance-use-lilys-community-health-centre)
 -   [Culture Saves Lives](https://www.phs.ca/our-services/culture-saves-lives/)
 -   [Drinker’s Lounge](https://www.phs.ca/program/community-managed-alcohol-program/)
@@ -22,23 +22,23 @@
 
 ## Coastal Services
 -	[Overdose Outreach Team](https://www.nsnews.com/local-news/overdose-outreach-team-expands-to-north-shore-3082563)
--	[North Shore HealthConnection Clinic](http://www.vch.ca/locations-services/result?res_id=1055)
--	[Mental Health and Substance Use Clinic](http://www.vch.ca/Locations-Services/result?res_id=845)
--	[Squamish Overdose Outreach Team](http://www.vch.ca/locations-services/result?res_id=1422)
+-	[North Shore HealthConnection Clinic](https://www.vch.ca/en/location/healthconnection-clinic)
+-	[Mental Health and Substance Use Clinic](https://www.vch.ca/en/location/squamish-mental-health-substance-use-services)
+-	[Squamish Overdose Outreach Team](https://www.vch.ca/en/service/overdose-outreach-teams)
 -	[Sunshine Coast Harm Reduction Program](https://www.facebook.com/SunshineCoastMobileNeedleExchange/)
 -	[Sunshine Coast Opiate Agonist Treatment Clinic](https://sea-to-sky.pathwaysbc.ca/programs/1018)
--	[Powell River Overdose Prevention Site](https://www.sustainpowellriver.ca/overdose-prevention-centre/)
+-	[Powell River Overdose Prevention Site](https://www.vch.ca/en/location-service/lift-overdose-prevention-site-qathet-powell-river-ops)
 -	[Powell River Intensive Case Management Team](https://www.facebook.com/PowellRiverHarmReductionNeedleExchange/photos/a.681159272001847/3177387232379026/?type=3)
 
 <br>
 
 ## Richmond Services
--	[Anne Vogel Clinic](http://www.vch.ca/Locations-Services/result?res_id=1143)
--	[DART](http://www.vch.ca/about-us/news/a-vehicle-for-change)
+-	[Anne Vogel Clinic](https://www.vch.ca/en/location-service/anne-vogel-clinic)
+-	[DART](https://www.vch.ca/en/service/richmond-substance-use-outreach-team)
 
 <br>
 
 ## Regional Substance Use Resources
 -   [Harm Reduction Services](https://towardtheheart.com/site-finder)
--   [Mental Health Substance Use Resources](https://mhsu.vchlearn.ca/services)
+-   [Mental Health Substance Use Resources](https://www.vch.ca/en/health-topics/mental-health-and-substance-use)
 -   [Wellbeing – Ministry of Mental Health and Addictions](https://wellbeing.gov.bc.ca/)

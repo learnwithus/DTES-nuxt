@@ -9,7 +9,7 @@
     </div>
     <img
       src="~/assets/images/legend.svg"
-      alt="Legend"
+      alt="Legend: diamonds are services, circles are peers, and a checkmark means visited"
       class="tour-map-page-legend"
     />
     <div id="map-page-bottom-ui" class="columns">
@@ -40,6 +40,7 @@
           v-if="!tourComplete"
           id="tour-progress-btn"
           class="column"
+          :aria-label="`${videosWatchedCount} of ${tourVideoRequirement} videos watched`"
           size="xl"
           flat
           border

@@ -1,6 +1,16 @@
 <template>
   <div class="tour-map">
-    <div class="mini-map-container" @click="showMap = true">
+    <div
+      ref="opener"
+      class="mini-map-container"
+      role="button"
+      tabindex="0"
+      aria-label="Open the map"
+      :aria-expanded="showMap ? 'true' : 'false'"
+      @click="showMap = true"
+      @keydown.enter.prevent="showMap = true"
+      @keydown.space.prevent="showMap = true"
+    >
       <div v-if="$props.location" class="mini-map-location">
         {{ video.location }}
       </div>
@@ -22,24 +32,28 @@
 
     <transition name="fade">
       <div
+        ref="overlay"
         class="map-overlay-container"
         v-if="showMap"
         :class="{ active: showMap }"
-        @click.self="showMap = false"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Map"
+        @click="onOverlayClick"
+        @keydown.esc="showMap = false"
+        @keydown.tab="keepFocusInside"
       >
-        <button class="map-close-button" @click="showMap = false">x</button>
+        <button ref="closeButton" class="map-close-button" aria-label="Close map" @click="showMap = false">x</button>
         <div class="map-wrapper container">
           <dtes-map
             v-if="region === 'dtes'"
             :interactive="true"
             :location="$props.location"
-            @click-container="showMap = false"
           />
           <coastal-map
             v-else-if="region === 'coastal'"
             :interactive="true"
             :location="$props.location"
-            @click-container="showMap = false"
           />
         </div>
       </div>
@@ -70,6 +84,36 @@ export default {
     return {
       showMap: false,
     };
+  },
+  methods: {
+    // Close on any click that isn't on the map itself. The overlay, the wrapper around the map and
+    // the empty parts of the SVG all count as outside; the drawn map shapes and spots don't.
+    onOverlayClick(event) {
+      const svg = event.target.closest("svg");
+      if (!svg || event.target === svg) this.showMap = false;
+    },
+    // The overlay is a modal dialog, so Tab and Shift+Tab cycle through the map's controls
+    // instead of escaping to the page hidden behind it.
+    keepFocusInside(event) {
+      const focusable = [...this.$refs.overlay.querySelectorAll('button, a[href], [tabindex="0"]')];
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    },
+  },
+  watch: {
+    // Move keyboard focus into the map when it opens, and back to the minimap when it closes
+    async showMap(open) {
+      await this.$nextTick();
+      (open ? this.$refs.closeButton : this.$refs.opener)?.focus({ preventScroll: true });
+    },
   },
   computed: {
     ...mapGetters(["videos"]),

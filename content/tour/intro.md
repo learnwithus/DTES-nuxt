@@ -5,5 +5,5 @@ poster: 'intro/poster.jpg'
 subtitles: 'intro/subs.vtt'
 ---
 During your tour of each of the communities, their services, and people with lived and living experiences, please reflect on these following questions:
-- Do these stories impact your perspective on the toxic drug crisis and people who uses substances?
+- Do these stories impact your perspective on the toxic drug crisis and people who use substances?
 - How does learning about the lived experience of community members who use substances impact your practice in healthcare?

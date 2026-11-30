@@ -2,7 +2,7 @@
   <div class="bottom-fixed-ui" :class="{ accent }">
     <div class="container">
       <!-- Buttons -->
-      <div class="button-wrapper">
+      <div ref="buttonWrapper" class="button-wrapper">
         <vs-button v-if="button != 'start-module'" flat size="large" dark color="#ffffff"
           @click="$emit('click-back')">Back</vs-button>
         <vs-button flat size="large" border @click="$emit('click-start-module')" v-if="button == 'start-module'">Begin
@@ -58,17 +58,30 @@ export default {
   },
   data: () => ({ clipOffset: {} }),
   mounted() {
-    this.measureClip();
+    this.measure();
     // Window resizes, plus width changes such as a scrollbar appearing on a long slide
-    window.addEventListener("resize", this.measureClip);
-    this.resizeObserver = new ResizeObserver(() => this.measureClip());
+    window.addEventListener("resize", this.measure);
+    this.resizeObserver = new ResizeObserver(() => this.measure());
     this.resizeObserver.observe(document.documentElement);
   },
   beforeUnmount() {
-    window.removeEventListener("resize", this.measureClip);
+    window.removeEventListener("resize", this.measure);
     this.resizeObserver?.disconnect();
+    document.documentElement.style.removeProperty("scroll-padding-bottom");
   },
   methods: {
+    measure() {
+      this.measureClip();
+      this.reserveScrollSpace();
+    },
+    // This bar is fixed over the bottom of the slide. Tell the browser how much of the viewport it
+    // covers so that keyboard focus scrolls links and fields above it instead of leaving them hidden.
+    reserveScrollSpace() {
+      const top = this.$refs.buttonWrapper?.getBoundingClientRect().top;
+      if (top == null) return;
+      const covered = Math.max(0, window.innerHeight - top) + 16;
+      document.documentElement.style.setProperty("scroll-padding-bottom", `${covered}px`);
+    },
     // The blue shape is drawn relative to the viewport (LearnBackground.vue); the clip is relative to
     // the dots, so pass in the viewport size and where the dots sit within it.
     measureClip() {
@@ -151,6 +164,8 @@ export default {
     opacity: 1;
     transition: opacity 200ms linear 250ms;
   }
+  // On the blue slides the dark Back text drops to about 2:1, so it switches to white there
+  &.accent .button-wrapper .vs-button.dark:not(.active) { color: white; }
   &.accent::after {
     opacity: 0;
     transition: none;

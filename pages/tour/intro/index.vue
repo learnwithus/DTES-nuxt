@@ -5,7 +5,7 @@
       <div class="column">
         <h2>Welcome to the Tour</h2>
         <p>
-          People who uses substances (PWUS) reside in all communities. Many live
+          People who use substances (PWUS) reside in all communities. Many live
           in the DTES, a community that is multi-cultural, with many residents
           connected to culturally diverse communities and histories, including
           Chinatown district, as well as the histories of Japanese residents in
@@ -73,7 +73,7 @@
 </template>
 
 <script>
-import { singleImage } from "~/utils/responsive-image";
+import { warmImagesWhenIdle } from "~/utils/image-warmup";
 import { defineCoursePage } from "~/utils/course-page";
 import { courseDocument } from "~/utils/course-content";
 import { mapGetters } from "vuex";
@@ -81,13 +81,6 @@ export default defineCoursePage({
   head() {
     return {
       title: "Resisting Stigma - Tour",
-      link: [
-        {
-          rel: "preload",
-          href: singleImage(this.$img, `tour/${this.intro.poster}`, "poster"),
-          as: "image",
-        },
-      ],
     };
   },
   loadPage({ store, params }) {
@@ -100,6 +93,8 @@ export default defineCoursePage({
   },
   mounted() {
     this.$store.commit("beginTour");
+    // Fetch the watch page's poster in the background so it's ready when the user moves on
+    warmImagesWhenIdle(this.$img, [[`tour/${this.intro.poster}`, "poster"]]);
   },
   computed: {
     ...mapGetters(["tourVideoRequirement"]),

@@ -44,7 +44,11 @@
         <img
           src="~/assets/images/lt-logo.svg"
           alt="Learning Technologies Logo"
+          role="link"
+          tabindex="0"
+          aria-label="Learning Technologies (opens vchdesign.ca in a new tab)"
           @click="openLTSite()"
+          @keydown.enter="openLTSite()"
           style="cursor: pointer"
           class="lt"
           v-tooltip="{
@@ -74,7 +78,7 @@ export default defineCoursePage({
   },
   methods: {
     openLTSite() {
-      window.open("https://vchdesign.ca");
+      window.open("https://vchdesign.ca", "_blank", "noopener");
     },
   },
 });

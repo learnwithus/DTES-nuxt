@@ -5,7 +5,7 @@
 </template>
 
 <script>
-import { preloadImage } from "~/utils/responsive-image";
+import { warmImagesWhenIdle, videoPageImages } from "~/utils/image-warmup";
 import { defineCoursePage } from "~/utils/course-page";
 import { courseDocument } from "~/utils/course-content";
 import { mapGetters } from "vuex";
@@ -14,11 +14,6 @@ export default defineCoursePage({
   head() {
     return {
       title: "Resisting Stigma - Tour",
-      // Preload the videos profile pictures and background images so the user doesn't have to wait when they click on them
-      link: [
-        ...this.dtesVideos.map((video) => (preloadImage(this.$img, `tour/${video.profile}`, "profile"))),
-        ...this.dtesVideos.map((video) => (preloadImage(this.$img, `tour/${video.background}`, "background"))),
-      ],
     };
   },
   loadPage({ store, params }) {
@@ -30,7 +25,16 @@ export default defineCoursePage({
       landAcknowledgement,
     };
   },
-  mounted() {},
+  mounted() {
+    // Once the map has loaded, fetch the location pages' images in the background so they open
+    // instantly. Unvisited locations go first since they're the likeliest next click.
+    const watched = new Set(this.userProgress.videos);
+    const videos = [...this.dtesVideos].sort((a, b) => watched.has(a.slug) - watched.has(b.slug));
+    warmImagesWhenIdle(this.$img, [
+      ...videos.map((video) => [`tour/${video.profile}`, "tooltip"]),
+      ...videos.flatMap(videoPageImages),
+    ]);
+  },
   computed: {
     ...mapGetters([
       "userProgress",
