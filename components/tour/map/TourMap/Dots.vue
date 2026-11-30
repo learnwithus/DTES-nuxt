@@ -88,6 +88,14 @@
           stroke="#248FDD"
           stroke-width="20"
         />
+        <!-- Light blue edge matching the other map spots (4 units at this 0.5 scale = their 2px) -->
+        <path
+          d="M38.9997 82.0599C38.9997 82.0599 67.9994 54.8237 67.9994 38.8759C67.9994 22.9282 55.0158 10 38.9997 10C22.9836 10 10 22.9282 10 38.8759C10 54.8237 38.9997 82.0599 38.9997 82.0599Z"
+          fill="none"
+          stroke="#91c7ee"
+          stroke-width="4"
+          stroke-linejoin="round"
+        />
       </g>
       <!-- Show checkmark if video is complete && the active location is NOT this location beacuse we display a pushin in that instance-->
         <path
