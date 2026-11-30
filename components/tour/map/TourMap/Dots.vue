@@ -1,6 +1,6 @@
 <template>
   <g>
-    <template v-for="video in videos" :key="video.slug">
+    <template v-for="video in spotsInReadingOrder" :key="video.slug">
       <!-- If it's a peer, draw a circle -->
       <ellipse
         v-if="video.type == 'peer' && video.slug != location"
@@ -112,6 +112,9 @@ import { singleImage } from "~/utils/responsive-image";
 import { warmImagesNow, videoPageImages } from "~/utils/image-warmup";
 import { mapGetters } from "vuex";
 
+// Spots closer than this (in map units) count as the same group when ordering them for the keyboard
+const SPOT_GROUP_DISTANCE = 60;
+
 export default {
   props: {
     videos: Array,
@@ -180,6 +183,39 @@ export default {
   },
   computed: {
     ...mapGetters(["userProgress"]),
+    // Spots are drawn in the order keyboard users tab through them: nearby spots (a town, or a
+    // block) are grouped, groups go left to right (top to bottom where they share a column of
+    // the map), and spots within a group go left to right.
+    // Plain left-to-right sorting would zigzag between towns that sit above one another.
+    spotsInReadingOrder() {
+      const byX = (a, b) => a.map.x - b.map.x || a.map.y - b.map.y;
+      const groups = [];
+      for (const video of [...this.videos].sort(byX)) {
+        const near = groups.filter((group) =>
+          group.some((other) => Math.hypot(other.map.x - video.map.x, other.map.y - video.map.y) <= SPOT_GROUP_DISTANCE),
+        );
+        const merged = near.flat().concat(video);
+        for (const group of near) groups.splice(groups.indexOf(group), 1);
+        groups.push(merged);
+      }
+      // Groups that overlap horizontally form a column, read top to bottom
+      const extent = (group, axis, pick) => pick(...group.map((video) => video.map[axis]));
+      const columns = [];
+      for (const group of groups.sort((a, b) => extent(a, "x", Math.min) - extent(b, "x", Math.min))) {
+        const column = columns[columns.length - 1];
+        if (column && extent(group, "x", Math.min) <= column.right) {
+          column.groups.push(group);
+          column.right = Math.max(column.right, extent(group, "x", Math.max));
+        } else {
+          columns.push({ groups: [group], right: extent(group, "x", Math.max) });
+        }
+      }
+      return columns.flatMap((column) =>
+        column.groups
+          .sort((a, b) => extent(a, "y", Math.min) - extent(b, "y", Math.min))
+          .flatMap((group) => group.sort(byX)),
+      );
+    },
   },
 };
 </script>
