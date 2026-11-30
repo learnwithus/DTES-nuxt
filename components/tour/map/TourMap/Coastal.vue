@@ -390,6 +390,7 @@
       <!-- Map Dots -->
       <TourMapDots
         :videos="coastalVideos"
+        :location="location"
         :interactive="interactive"
         region="coastal"
         @hover="(e) => $emit('hover', e)"

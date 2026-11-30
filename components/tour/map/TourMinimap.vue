@@ -38,7 +38,7 @@
         role="dialog"
         aria-modal="true"
         aria-label="Map"
-        @click.self="showMap = false"
+        @click="onOverlayClick"
         @keydown.esc="showMap = false"
       >
         <button ref="closeButton" class="map-close-button" aria-label="Close map" @click="showMap = false">x</button>
@@ -47,13 +47,11 @@
             v-if="region === 'dtes'"
             :interactive="true"
             :location="$props.location"
-            @click-container="showMap = false"
           />
           <coastal-map
             v-else-if="region === 'coastal'"
             :interactive="true"
             :location="$props.location"
-            @click-container="showMap = false"
           />
         </div>
       </div>
@@ -84,6 +82,14 @@ export default {
     return {
       showMap: false,
     };
+  },
+  methods: {
+    // Close on any click that isn't on the map itself. The overlay, the wrapper around the map and
+    // the empty parts of the SVG all count as outside; the drawn map shapes and spots don't.
+    onOverlayClick(event) {
+      const svg = event.target.closest("svg");
+      if (!svg || event.target === svg) this.showMap = false;
+    },
   },
   watch: {
     // Move keyboard focus into the map when it opens, and back to the minimap when it closes

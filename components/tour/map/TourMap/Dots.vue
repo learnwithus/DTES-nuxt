@@ -62,11 +62,9 @@
         :transform="`translate(${video.map.x - 20} ${
           video.map.y - 25
         }) scale(0.5)`"
-        @click="
-          $props.interactive
-            ? $router.push({ path: generateVideoLink(video) })
-            : undefined
-        "
+        class="video-map-pin"
+        v-bind="spotAttributes(video, true)"
+        v-on="spotListeners(video)"
         v-tooltip="
           $props.interactive
             ? {
@@ -149,10 +147,10 @@ export default {
     // Interactive spots act as links for keyboard and screen reader users. The spots draw no
     // visible text, so the accessible name carries what sighted users get from the shape,
     // the tooltip and the checkmark.
-    spotAttributes(video) {
+    spotAttributes(video, current = false) {
       if (!this.$props.interactive) return {};
       const kind = video.type === "service" ? "Service" : "Peer";
-      const visited = this.isVideoComplete(video.slug) ? ", visited" : "";
+      const visited = current ? ", you are here" : this.isVideoComplete(video.slug) ? ", visited" : "";
       return {
         role: "link",
         tabindex: 0,
@@ -189,6 +187,16 @@ export default {
 <style lang="scss" scoped>
 .map-popover {
   position: absolute;
+}
+.video-map-pin {
+  cursor: pointer;
+
+  &:focus {
+    outline: none;
+  }
+  &:focus-visible {
+    filter: drop-shadow(0px 0px 10px #2490ddaf);
+  }
 }
 .video-map-dot {
   cursor: pointer;

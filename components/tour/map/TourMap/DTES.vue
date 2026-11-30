@@ -182,6 +182,7 @@
     <!-- Map Dots -->
     <TourMapDots
       :videos="dtesVideos"
+      :location="location"
       :interactive="interactive"
       region="dtes"
       @hover="(e) => $emit('hover', e)"
